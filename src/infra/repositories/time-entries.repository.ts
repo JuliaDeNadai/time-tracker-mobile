@@ -1,5 +1,5 @@
 import { api } from "../api/api"
-import { StartTimeEntryParameters, TimeEntry, TimeEntryFilters } from "../models"
+import { CloseTimeEntryParameters, StartTimeEntryParameters, TimeEntry, TimeEntryFilters, UpdateTimeEntryParameters } from "../models"
 
 export function toQueryParams({ year, month, companyId, userId }: TimeEntryFilters) {
     return {
@@ -22,8 +22,18 @@ export class TimeEntriesRepository {
         return data
     }
 
-    public async stop(id: string): Promise<TimeEntry> {
-        const { data } = await api.put<TimeEntry>(`/time-entries/${id}`)
+    public async get(id: string): Promise<TimeEntry> {
+        const { data } = await api.get<TimeEntry>(`/time-entries/${id}`)
+        return data
+    }
+
+    public async stop(id: string, params: CloseTimeEntryParameters): Promise<TimeEntry> {
+        const { data } = await api.put<TimeEntry>(`/time-entries/${id}`, params)
+        return data
+    }
+
+    public async update(id: string, params: UpdateTimeEntryParameters): Promise<TimeEntry> {
+        const { data } = await api.patch<TimeEntry>(`/time-entries/${id}`, params)
         return data
     }
 }

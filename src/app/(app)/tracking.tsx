@@ -1,38 +1,24 @@
-import { showAlert } from '@/components/app-alert';
 import { JourneyButton, JourneyLayout } from '@/components/journey';
 import Colors from '@/constants/colors';
-import { useAuth } from '@/context/auth-context.context';
 import Fonts from '@/constants/fonts';
-import { getErrorMessage } from '@/infra/api/api';
-import { Journey, journeySummary } from '@/infra/journey';
 import { ActiveEntry, ActiveEntryStorage } from '@/infra/storage/active-entry';
 import { formatElapsed } from '@/utils/time';
 import { Image } from 'expo-image';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Href, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from 'react-native';
 
 export default function Tracking() {
   const router = useRouter();
-  const { isAdmin } = useAuth();
   /** `action=stop` chega pelo "Encerrar" da notificação, bolha flutuante ou Live Activity. */
   const { action } = useLocalSearchParams<{ action?: string }>();
   const stopRequested = useRef(false);
   const [entry, setEntry] = useState<ActiveEntry | null>(null);
   const [now, setNow] = useState(Date.now);
-  const [stopping, setStopping] = useState(false);
 
-  const stop = useCallback(async (active: ActiveEntry) => {
-    setStopping(true);
-    try {
-      const finished = await Journey.stop(active.id);
-      showAlert(journeySummary(finished, isAdmin), 'Jornada encerrada!');
-      router.dismissTo('/home');
-    } catch (error) {
-      showAlert(getErrorMessage(error, 'Não foi possível encerrar a jornada.'));
-      setStopping(false);
-    }
-  }, [router, isAdmin]);
+  const stop = useCallback(async () => {
+    router.push('/finish' as Href);
+  }, [router]);
 
   useEffect(() => {
     ActiveEntryStorage.get().then(active => {
@@ -43,7 +29,7 @@ export default function Tracking() {
       setEntry(active);
       if (action === 'stop' && !stopRequested.current) {
         stopRequested.current = true;
-        stop(active);
+        router.push('/finish' as Href);
       }
     });
   }, [router, action, stop]);
@@ -70,7 +56,7 @@ export default function Tracking() {
   }
 
   return (
-    <JourneyLayout centered subtitle={`${entry.serviceName}\npara ${entry.companyName}...`}>
+    <JourneyLayout centered subtitle={`${entry.companyName}...`}>
       <View style={styles.content}>
         <Text style={styles.timer}>{formatElapsed(now - new Date(entry.startedAt).getTime())}</Text>
         <Image
@@ -81,8 +67,7 @@ export default function Tracking() {
         <JourneyButton
           variant="stop"
           text="Encerrar"
-          onPress={() => stop(entry)}
-          loading={stopping}
+          onPress={stop}
           style={styles.stop}
         />
       </View>

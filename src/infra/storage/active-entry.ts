@@ -6,7 +6,6 @@ const ACTIVE_ENTRY_KEY = 'active_time_entry';
 /** O backend não lista jornadas em andamento, então guardamos a ativa no aparelho. */
 export interface ActiveEntry {
   id: string;
-  serviceName: string;
   companyName: string;
   startedAt: string;
 }

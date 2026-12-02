@@ -12,14 +12,16 @@ interface OptionPickerProps {
     options: NamedResource[],
     loading: boolean,
     selectedId?: string,
+    /** Quando informado, vários itens podem ficar marcados. O toque alterna o item. */
+    selectedIds?: string[],
     placeholder: string,
     emptyText: string,
-    /** Recebe `null` quando o item já selecionado é tocado de novo. */
+    /** Recebe `null` quando o item já selecionado é tocado de novo, na seleção única. */
     onSelect: (option: NamedResource | null) => void,
     onCreate: (name: string) => Promise<NamedResource>
 }
 
-const OptionPicker: React.FC<OptionPickerProps> = ({ options, loading, selectedId, placeholder, emptyText, onSelect, onCreate }) => {
+const OptionPicker: React.FC<OptionPickerProps> = ({ options, loading, selectedId, selectedIds, placeholder, emptyText, onSelect, onCreate }) => {
     const [search, setSearch] = useState('')
     const [creating, setCreating] = useState(false)
 
@@ -51,7 +53,7 @@ const OptionPicker: React.FC<OptionPickerProps> = ({ options, loading, selectedI
                 <FlatList
                     data={filtered}
                     keyExtractor={item => item._id}
-                    extraData={selectedId}
+                    extraData={selectedIds ?? selectedId}
                     style={styles.list}
                     keyboardShouldPersistTaps="handled"
                     ListHeaderComponent={canCreate ? (
@@ -64,9 +66,9 @@ const OptionPicker: React.FC<OptionPickerProps> = ({ options, loading, selectedI
                     ) : null}
                     ListEmptyComponent={!canCreate ? <Text style={styles.empty}>{emptyText}</Text> : null}
                     renderItem={({ item }) => {
-                        const selected = item._id === selectedId
+                        const selected = selectedIds ? selectedIds.includes(item._id) : item._id === selectedId
                         return (
-                            <TouchableOpacity style={styles.option} onPress={() => onSelect(selected ? null : item)}>
+                            <TouchableOpacity style={styles.option} onPress={() => onSelect(selectedIds ? item : (selected ? null : item))}>
                                 <Text style={[styles.optionText, selected && styles.selectedText]}>{item.name}</Text>
                                 {selected && <Ionicons name="checkmark" size={20} color={Colors.green_dark} />}
                             </TouchableOpacity>

@@ -109,8 +109,8 @@ async function showNative(entry: ActiveEntry) {
   if (Platform.OS === 'android') await Notifications?.requestPermissionsAsync();
   await JourneyActivity!.start({
     entryId: entry.id,
-    title: entry.serviceName,
-    subtitle: `para ${entry.companyName}`,
+    title: entry.companyName,
+    subtitle: 'Jornada em andamento',
     startedAt: new Date(entry.startedAt).getTime(),
     openUrl: Linking.createURL('/tracking'),
     stopUrl: Linking.createURL('/tracking', { queryParams: { action: 'stop' } }),
@@ -126,7 +126,7 @@ async function showLocalNotification(entry: ActiveEntry) {
     identifier: JOURNEY_NOTIFICATION_ID,
     content: {
       title: 'Jornada em andamento',
-      body: `${entry.serviceName} para ${entry.companyName} · desde ${formatTime(new Date(entry.startedAt))}`,
+      body: `${entry.companyName} · desde ${formatTime(new Date(entry.startedAt))}`,
       data: { entryId: entry.id },
       categoryIdentifier: CATEGORY_ID,
       sticky: true,

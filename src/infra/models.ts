@@ -29,7 +29,7 @@ export interface TimeEntry {
   _id: string;
   user: Ref<Pick<User, '_id' | 'name' | 'email' | 'value_hour'>>;
   company: Ref<NamedResource>;
-  service: Ref<NamedResource>;
+  services: Ref<NamedResource>[];
   /** "dd/MM/yyyy, HH:mm:ss" no fuso America/Sao_Paulo */
   clock_in: string;
   clock_out: string | null;
@@ -50,7 +50,18 @@ export interface TimeEntryFilters {
 }
 
 export interface StartTimeEntryParameters {
-  service: string;
   company: string;
+}
+
+export interface CloseTimeEntryParameters {
+  services: string[];
   details?: string;
+}
+
+export interface UpdateTimeEntryParameters {
+  company?: string;
+  services?: string[];
+  details?: string;
+  clock_in?: string;
+  clock_out?: string;
 }

@@ -2,7 +2,9 @@ import { showAlert } from '@/components/app-alert';
 import { JourneyButton, JourneyLayout } from '@/components/journey';
 import OptionPicker from '@/components/option-picker';
 import { getErrorMessage } from '@/infra/api/api';
+import { Journey } from '@/infra/journey';
 import { NamedResource } from '@/infra/models';
+import { JourneyNotification } from '@/infra/notifications/journey-notification';
 import { CompaniesRepository } from '@/infra/repositories/companies.repository';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -13,6 +15,7 @@ export default function SelectCompany() {
   const router = useRouter();
   const [companies, setCompanies] = useState<NamedResource[]>([]);
   const [loading, setLoading] = useState(true);
+  const [starting, setStarting] = useState(false);
   const [selected, setSelected] = useState<NamedResource | null>(null);
 
   useEffect(() => {
@@ -28,22 +31,26 @@ export default function SelectCompany() {
     return created;
   }
 
-  function handleNext() {
-    if (!selected) return;
-    router.push({
-      pathname: '/new-entry/service',
-      params: { companyId: selected._id, companyName: selected.name },
-    });
+  async function handleStart() {
+    if (!selected || starting) return;
+    setStarting(true);
+    try {
+      await Journey.start({ company: selected._id }, { companyName: selected.name });
+      router.replace('/tracking');
+      JourneyNotification.offerOverlayOnce();
+    } catch (error) {
+      showAlert(getErrorMessage(error, 'Não foi possível iniciar a jornada.'));
+      setStarting(false);
+    }
   }
 
   return (
     <JourneyLayout
-      step={1}
       subtitle="Selecione qual será a empresa contratante:"
       footer={(
         <>
           <JourneyButton variant="cancel" text="Cancelar" onPress={() => router.back()} />
-          <JourneyButton variant="next" text="Próximo" onPress={handleNext} disabled={!selected} />
+          <JourneyButton variant="start" text="Iniciar" onPress={handleStart} disabled={!selected} loading={starting} />
         </>
       )}
     >

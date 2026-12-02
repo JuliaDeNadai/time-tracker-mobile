@@ -11,9 +11,9 @@ import { CompaniesRepository } from '@/infra/repositories/companies.repository';
 import { ReportsRepository } from '@/infra/repositories/reports.repository';
 import { TimeEntriesRepository } from '@/infra/repositories/time-entries.repository';
 import { UsersRepository } from '@/infra/repositories/users.repository';
-import { formatMinutes, hoursToMinutes, MONTHS, refName } from '@/utils/time';
+import { formatMinutes, hoursToMinutes, MONTHS, refName, serviceNames } from '@/utils/time';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { Href, useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,6 +29,7 @@ function currentMonthFilters(): TimeEntryFilters {
 }
 
 export default function Records() {
+  const router = useRouter();
   const [filters, setFilters] = useState<TimeEntryFilters>(currentMonthFilters);
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -70,7 +71,7 @@ export default function Records() {
     const term = search.trim().toLowerCase();
     if (!term) return entries;
     return entries.filter(entry =>
-      [refName(entry.company), refName(entry.service), entry.details ?? '']
+      [refName(entry.company), ...serviceNames(entry.services), entry.details ?? '']
         .some(value => value.toLowerCase().includes(term))
     );
   }, [entries, search]);
@@ -140,7 +141,9 @@ export default function Records() {
           data={visibleEntries}
           keyExtractor={item => item._id}
           contentContainerStyle={styles.list}
-          renderItem={({ item }) => <RecordCard entry={item} />}
+          renderItem={({ item }) => (
+            <RecordCard entry={item} onEdit={() => router.push(`/edit-entry?id=${item._id}` as Href)} />
+          )}
           ListEmptyComponent={<Text style={styles.empty}>Nenhum registro encontrado nesse período.</Text>}
         />
       )}
