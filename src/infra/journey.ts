@@ -13,7 +13,7 @@ export function journeySummary(finished: TimeEntry, showValues: boolean): string
 
 /** Inicia/encerra a jornada mantendo API, armazenamento local e notificação em sincronia. */
 export const Journey = {
-  async start(params: StartTimeEntryParameters, names: { serviceName: string, companyName: string }): Promise<ActiveEntry> {
+  async start(params: StartTimeEntryParameters, names: { companyName: string }): Promise<ActiveEntry> {
     const entry = await timeEntriesRepository.start(params);
     const active: ActiveEntry = { id: entry._id, ...names, startedAt: new Date().toISOString() };
     await ActiveEntryStorage.save(active);
@@ -21,8 +21,8 @@ export const Journey = {
     return active;
   },
 
-  async stop(id: string): Promise<TimeEntry> {
-    const finished = await timeEntriesRepository.stop(id);
+  async stop(id: string, params: { services: string[], details?: string }): Promise<TimeEntry> {
+    const finished = await timeEntriesRepository.stop(id, params);
     await ActiveEntryStorage.remove();
     await JourneyNotification.dismiss();
     return finished;

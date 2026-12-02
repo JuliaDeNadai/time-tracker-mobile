@@ -48,6 +48,10 @@ export function formatCurrency(value: string | number | null): string {
     return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
-export function refName(ref: string | NamedResource): string {
-    return typeof ref === 'string' ? '' : ref.name
+export function refName(ref: string | NamedResource | null | undefined): string {
+    return !ref || typeof ref === 'string' ? '' : ref.name
+}
+
+export function serviceNames(services: Array<string | NamedResource> | null | undefined): string[] {
+    return (services ?? []).map(refName).filter(Boolean)
 }

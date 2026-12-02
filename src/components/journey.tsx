@@ -58,6 +58,7 @@ const buttonVariants: Record<JourneyButtonVariant, { background: string, color: 
 
 interface JourneyLayoutProps {
     step?: 1 | 2 | 3,
+    title?: string,
     subtitle?: string,
     children?: ReactNode,
     footer?: ReactNode,
@@ -66,10 +67,10 @@ interface JourneyLayoutProps {
     keyboardAware?: boolean
 }
 
-export const JourneyLayout: React.FC<JourneyLayoutProps> = ({ step, subtitle, children, footer, centered, keyboardAware }) => {
+export const JourneyLayout: React.FC<JourneyLayoutProps> = ({ step, title = 'Nova jornada', subtitle, children, footer, centered, keyboardAware }) => {
     const header = (
         <>
-            <Text style={styles.title}>Nova jornada</Text>
+            <Text style={styles.title}>{title}</Text>
             {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
         </>
     )

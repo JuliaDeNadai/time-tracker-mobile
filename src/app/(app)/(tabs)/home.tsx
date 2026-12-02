@@ -66,7 +66,7 @@ export default function Home() {
           <TouchableOpacity style={styles.activeBanner} onPress={() => router.push('/tracking')}>
             <Ionicons name="time-outline" size={20} color={Colors.green_dark} />
             <Text style={styles.activeText} numberOfLines={1}>
-              Jornada em andamento: {activeEntry.serviceName}
+              Jornada em andamento: {activeEntry.companyName}
             </Text>
             <Ionicons name="chevron-forward" size={18} color={Colors.green_dark} />
           </TouchableOpacity>

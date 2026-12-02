@@ -1,7 +1,3 @@
-import { showAlert } from '@/components/app-alert';
-import { useAuth } from '@/context/auth-context.context';
-import { getErrorMessage } from '@/infra/api/api';
-import { Journey, journeySummary } from '@/infra/journey';
 import {
   JOURNEY_NOTIFICATION_ID,
   JourneyNotification,
@@ -10,12 +6,11 @@ import {
 import { Notifications } from '@/infra/notifications/notifications-module';
 import { ActiveEntryStorage } from '@/infra/storage/active-entry';
 import type { NotificationResponse } from 'expo-notifications';
-import { useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
 export function useJourneyNotification(enabled: boolean) {
   const router = useRouter();
-  const { isAdmin } = useAuth();
 
   useEffect(() => {
     if (!enabled) return;
@@ -35,14 +30,7 @@ export function useJourneyNotification(enabled: boolean) {
       notifications.clearLastNotificationResponse();
 
       if (response.actionIdentifier === STOP_ACTION_ID) {
-        const entryId = response.notification.request.content.data?.entryId as string | undefined;
-        if (!entryId) return;
-        Journey.stop(entryId)
-          .then(finished => {
-            showAlert(journeySummary(finished, isAdmin), 'Jornada encerrada!');
-            router.dismissTo('/home');
-          })
-          .catch(error => showAlert(getErrorMessage(error, 'Não foi possível encerrar a jornada.')));
+        router.push('/finish' as Href);
       } else if (response.actionIdentifier === notifications.DEFAULT_ACTION_IDENTIFIER) {
         router.push('/tracking');
       }
@@ -52,5 +40,5 @@ export function useJourneyNotification(enabled: boolean) {
     if (last) handle(last);
     const subscription = notifications.addNotificationResponseReceivedListener(handle);
     return () => subscription.remove();
-  }, [enabled, router, isAdmin]);
+  }, [enabled, router]);
 }

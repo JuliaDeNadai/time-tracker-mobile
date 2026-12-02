@@ -1,31 +1,38 @@
 import Colors from '@/constants/colors'
 import Fonts from '@/constants/fonts'
 import { TimeEntry } from '@/infra/models'
-import { formatDate, formatTime, parseApiDate, refName } from '@/utils/time'
+import { formatDate, formatTime, parseApiDate, refName, serviceNames } from '@/utils/time'
+import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
-const RecordCard: React.FC<{ entry: TimeEntry }> = ({ entry }) => {
+const RecordCard: React.FC<{ entry: TimeEntry, onEdit: () => void }> = ({ entry, onEdit }) => {
     const clockIn = parseApiDate(entry.clock_in)
     const clockOut = parseApiDate(entry.clock_out)
-    const description = [refName(entry.service), entry.details].filter(Boolean).join(' · ')
+    const services = serviceNames(entry.services)
 
     return (
-        <View style={styles.card}>
+        <TouchableOpacity style={styles.card} onPress={onEdit} activeOpacity={0.8}>
             <View style={styles.row}>
-                <Text style={styles.company} numberOfLines={1}>{refName(entry.company)}</Text>
+                <Text style={styles.company}>{refName(entry.company)}</Text>
                 <Text style={styles.date}>
                     {clockIn ? formatDate(clockIn) : '--'} - {entry.total_hours ?? '--:--'}
                 </Text>
             </View>
-            <View style={[styles.row, styles.secondRow]}>
-                <Text style={styles.description} numberOfLines={2}>{description}</Text>
+            <View style={styles.services}>
+                {services.map((name, index) => (
+                    <Text key={`${name}-${index}`} style={styles.service}>- {name}</Text>
+                ))}
+                {!!entry.details && <Text style={styles.description}>{entry.details}</Text>}
+            </View>
+            <View style={styles.footer}>
                 <View>
                     <Text style={styles.time}>Entrada: {clockIn ? formatTime(clockIn) : '--:--'}</Text>
                     <Text style={styles.time}>Saída: {clockOut ? formatTime(clockOut) : '--:--'}</Text>
                 </View>
+                <Ionicons name="create-outline" size={20} color={Colors.green_dark} />
             </View>
-        </View>
+        </TouchableOpacity>
     )
 }
 
@@ -51,9 +58,6 @@ const styles = StyleSheet.create({
         alignItems:'flex-start',
         gap:12
     },
-    secondRow:{
-        marginTop:2
-    },
     company:{
         flex:1,
         fontFamily:Fonts.signikaSemiBold,
@@ -67,16 +71,31 @@ const styles = StyleSheet.create({
         lineHeight:25,
         color:Colors.text_card
     },
+    services:{
+        marginTop:4,
+        gap:2
+    },
+    service:{
+        fontFamily:Fonts.signikaLight,
+        fontSize:13,
+        lineHeight:18,
+        color:Colors.text_card
+    },
     description:{
-        flex:1,
         marginTop:4,
         fontFamily:Fonts.signikaLight,
         fontSize:12,
         lineHeight:18,
-        color:Colors.text_card
+        color:Colors.text_muted
+    },
+    footer:{
+        marginTop:8,
+        flexDirection:'row',
+        justifyContent:'space-between',
+        alignItems:'flex-end'
     },
     time:{
-        textAlign:'right',
+        textAlign:'left',
         fontFamily:Fonts.signikaSemiBold,
         fontSize:13,
         lineHeight:17,
